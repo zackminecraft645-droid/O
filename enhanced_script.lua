@@ -405,16 +405,68 @@ function X.c:_c()
     ScreenGui.ResetOnSpawn = false
     self.Elements.ScreenGui = ScreenGui
 
+    -- Open button, visible when menu is closed
+    local OpenButton = Instance.new("TextButton")
+    OpenButton.Name = "OpenButton"
+    OpenButton.Size = UDim2.new(0, 120, 0, 40)
+    OpenButton.Position = UDim2.new(0, 10, 0, 10)
+    OpenButton.Text = "Open Menu"
+    OpenButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    OpenButton.TextColor3 = Color3.new(1, 1, 1)
+    OpenButton.Visible = false -- Start hidden, menu starts open
+    OpenButton.Parent = ScreenGui
+    self.Elements.OpenButton = OpenButton
+
     local MenuFrame = Instance.new("Frame")
     MenuFrame.Name = rn()
-    MenuFrame.Size = UDim2.new(0, 800, 0, 400)
-    MenuFrame.Position = UDim2.new(0.5, -400, 0.3, 0)
+    MenuFrame.Size = UDim2.new(1, 0, 1, 0) -- Fullscreen
+    MenuFrame.Position = UDim2.new(0, 0, 0, 0)
     MenuFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-    MenuFrame.BorderSizePixel = 2
-    MenuFrame.BorderColor3 = Color3.fromRGB(100, 100, 100)
+    MenuFrame.BorderSizePixel = 0 -- No border for fullscreen
     MenuFrame.Visible = true
     MenuFrame.Parent = ScreenGui
     self.Elements.MenuFrame = MenuFrame
+
+    OpenButton.MouseButton1Click:Connect(function()
+        MenuFrame.Visible = true
+        OpenButton.Visible = false
+    end)
+
+    -- Title Label
+    local TitleLabel = Instance.new("TextLabel")
+    TitleLabel.Name = "TitleLabel"
+    TitleLabel.Size = UDim2.new(1, 0, 0, 50)
+    TitleLabel.Position = UDim2.new(0, 0, 0, 0)
+    TitleLabel.Text = "opening with credit to zacknew28"
+    TitleLabel.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    TitleLabel.TextColor3 = Color3.new(1, 1, 1)
+    TitleLabel.Font = Enum.Font.SourceSansBold
+    TitleLabel.TextScaled = true
+    TitleLabel.Parent = MenuFrame
+    self.Elements.TitleLabel = TitleLabel
+
+
+    -- Scrolling Frame for content
+    local ContentFrame = Instance.new("ScrollingFrame")
+    ContentFrame.Size = UDim2.new(1, 0, 1, -50) -- Below title
+    ContentFrame.Position = UDim2.new(0, 0, 0, 50)
+    ContentFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    ContentFrame.BorderSizePixel = 0
+    ContentFrame.Parent = MenuFrame
+    ContentFrame.CanvasSize = UDim2.new(0, 0, 2, 0) -- Make it scrollable
+    self.Elements.ContentFrame = ContentFrame
+
+    -- UIListLayout for buttons
+    local ListLayout = Instance.new("UIListLayout")
+    ListLayout.Padding = UDim.new(0, 5)
+    ListLayout.FillDirection = Enum.FillDirection.Vertical
+    ListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    ListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    ListLayout.Parent = ContentFrame
+
+    local UIPadding = Instance.new("UIPadding")
+    UIPadding.PaddingTop = UDim.new(0, 10)
+    UIPadding.Parent = ContentFrame
 
     self:_cb()
     self:_ctb()
@@ -428,127 +480,167 @@ function X.c:_c()
     end
 end
 function X.c:_cb()
-local function makeButton(text, posX, posY, parent)
-local btn = Instance.new("TextButton")
-btn.Size = UDim2.new(0, 140, 0, 40)
-btn.Position = UDim2.new(0, posX, 0, posY)
-btn.Text = text
-btn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-btn.TextColor3 = Color3.new(1, 1, 1)
-btn.BorderSizePixel = 1
-btn.BorderColor3 = Color3.fromRGB(80, 80, 80)
-btn.Parent = parent
-return btn
-end
-local CloseButton = Instance.new("TextButton")
-CloseButton.Size = UDim2.new(0, 30, 0, 30); CloseButton.Position = UDim2.new(1, -35, 0, 5)
-CloseButton.Text = "X"; CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
-CloseButton.Parent = self.Elements.MenuFrame
-CloseButton.MouseButton1Click:Connect(function() X.a:_sd() end)
-local NoclipButton = makeButton(string.char(78, 111, 99, 108, 105, 112, 58, 32, 79, 70, 70), 10, 40, self.Elements.MenuFrame)
-NoclipButton.MouseButton1Click:Connect(function()
-X.d.noclip = not X.d.noclip
-NoclipButton.Text = X.d.noclip and string.char(78, 111, 99, 108, 105, 112, 58, 32, 79, 78) or string.char(78, 111, 99, 108, 105, 112, 58, 32, 79, 70, 70)
-end)
-local ExpandOthersButton = makeButton("Expand Others: OFF", 170, 40, self.Elements.MenuFrame)
-ExpandOthersButton.MouseButton1Click:Connect(function()
-X.d.expandOthers = not X.d.expandOthers
-ExpandOthersButton.Text = X.d.expandOthers and "Expand Others: ON" or "Expand Others: OFF"
-end)
-local SpeedButton = makeButton("Speed: OFF", 330, 40, self.Elements.MenuFrame)
-SpeedButton.MouseButton1Click:Connect(function()
-X.d.speedBoost = not X.d.speedBoost
-SpeedButton.Text = X.d.speedBoost and "Speed: ON" or "Speed: OFF"
-if not X.d.speedBoost and player.Character then
-player.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = 16
-end
-end)
-local PoliceHitboxButton = makeButton("Police Hitbox: OFF", 490, 40, self.Elements.MenuFrame)
-PoliceHitboxButton.MouseButton1Click:Connect(function()
-X.d.policeHitboxEnabled = not X.d.policeHitboxEnabled
-PoliceHitboxButton.Text = X.d.policeHitboxEnabled and "Police Hitbox: ON" or "Police Hitbox: OFF"
-end)
-local CivilianHitboxButton = makeButton("Civilian Hitbox: OFF", 650, 40, self.Elements.MenuFrame)
-CivilianHitboxButton.MouseButton1Click:Connect(function()
-X.d.civilianHitboxEnabled = not X.d.civilianHitboxEnabled
-CivilianHitboxButton.Text = X.d.civilianHitboxEnabled and "Civilian Hitbox: ON" or "Civilian Hitbox: OFF"
-end)
-local AimlockOthersButton = makeButton("Aimlock Others: OFF", 10, 100, self.Elements.MenuFrame)
-local AimlockPoliceButton = makeButton("Aimlock Police: OFF", 170, 100, self.Elements.MenuFrame)
-local AimlockCiviliansButton = makeButton("Aimlock Civilians: OFF", 330, 100, self.Elements.MenuFrame)
-AimlockOthersButton.MouseButton1Click:Connect(function()
-X.d.aimlockOthers = not X.d.aimlockOthers
-if X.d.aimlockOthers then
-X.d.aimlockPolice = false
-X.d.aimlockCivilians = false
-AimlockPoliceButton.Text = "Aimlock Police: OFF"
-AimlockCiviliansButton.Text = "Aimlock Civilians: OFF"
-end
-AimlockOthersButton.Text = X.d.aimlockOthers and "Aimlock Others: ON" or "Aimlock Others: OFF"
-end)
-AimlockPoliceButton.MouseButton1Click:Connect(function()
-X.d.aimlockPolice = not X.d.aimlockPolice
-if X.d.aimlockPolice then
-X.d.aimlockOthers = false
-X.d.aimlockCivilians = false
-AimlockOthersButton.Text = "Aimlock Others: OFF"
-AimlockCiviliansButton.Text = "Aimlock Civilians: OFF"
-end
-AimlockPoliceButton.Text = X.d.aimlockPolice and "Aimlock Police: ON" or "Aimlock Police: OFF"
-end)
-AimlockCiviliansButton.MouseButton1Click:Connect(function()
-X.d.aimlockCivilians = not X.d.aimlockCivilians
-if X.d.aimlockCivilians then
-X.d.aimlockOthers = false
-X.d.aimlockPolice = false
-AimlockOthersButton.Text = "Aimlock Others: OFF"
-AimlockPoliceButton.Text = "Aimlock Police: OFF"
-end
-AimlockCiviliansButton.Text = X.d.aimlockCivilians and "Aimlock Civilians: ON" or "Aimlock Civilians: OFF"
-end)
-local FullbrightButton = makeButton("Fullbright: OFF", 490, 100, self.Elements.MenuFrame)
-FullbrightButton.MouseButton1Click:Connect(function()
-X.d.fullbright = not X.d.fullbright
-FullbrightButton.Text = X.d.fullbright and "Fullbright: ON" or "Fullbright: OFF"
-X.b:_tf(X.d.fullbright)
-end)
-local ESPButton = makeButton("ESP: OFF", 650, 100, self.Elements.MenuFrame)
-ESPButton.MouseButton1Click:Connect(function()
-X.d.espEnabled = not X.d.espEnabled
-ESPButton.Text = X.d.espEnabled and "ESP: ON" or "ESP: OFF"
-end)
-local SilentAimButton = makeButton("Silent Aim: OFF", 10, 160, self.Elements.MenuFrame)
-SilentAimButton.MouseButton1Click:Connect(function()
-X.d.silentAimEnabled = not X.d.silentAimEnabled
-SilentAimButton.Text = X.d.silentAimEnabled and "Silent Aim: ON" or "Silent Aim: OFF"
-end)
+    local function makeButton(text, parent)
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(0.9, 0, 0, 40) -- Use scale for width
+        btn.Text = text
+        btn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+        btn.TextColor3 = Color3.new(1, 1, 1)
+        btn.BorderSizePixel = 1
+        btn.BorderColor3 = Color3.fromRGB(80, 80, 80)
+        btn.Font = Enum.Font.SourceSans
+        btn.TextScaled = true
+        btn.Parent = parent
+        return btn
+    end
+
+    local titleLabel = self.Elements.TitleLabel
+    local content = self.Elements.ContentFrame
+
+    local CloseButton = Instance.new("TextButton")
+    CloseButton.Size = UDim2.new(0, 30, 0, 30)
+    CloseButton.Position = UDim2.new(1, -35, 0.5, -15)
+    CloseButton.Text = "X"
+    CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+    CloseButton.Parent = titleLabel
+    CloseButton.MouseButton1Click:Connect(function() X.a:_sd() end)
+
+    local HideButton = Instance.new("TextButton")
+    HideButton.Size = UDim2.new(0, 80, 0, 30)
+    HideButton.Position = UDim2.new(1, -120, 0.5, -15)
+    HideButton.Text = "Hide"
+    HideButton.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+    HideButton.TextColor3 = Color3.new(1, 1, 1)
+    HideButton.Parent = titleLabel
+    HideButton.MouseButton1Click:Connect(function()
+        self.Elements.MenuFrame.Visible = false
+        self.Elements.OpenButton.Visible = true
+    end)
+
+    local NoclipButton = makeButton(string.char(78, 111, 99, 108, 105, 112, 58, 32, 79, 70, 70), content)
+    NoclipButton.MouseButton1Click:Connect(function()
+        X.d.noclip = not X.d.noclip
+        NoclipButton.Text = X.d.noclip and string.char(78, 111, 99, 108, 105, 112, 58, 32, 79, 78) or string.char(78, 111, 99, 108, 105, 112, 58, 32, 79, 70, 70)
+    end)
+    local ExpandOthersButton = makeButton("Expand Others: OFF", content)
+    ExpandOthersButton.MouseButton1Click:Connect(function()
+        X.d.expandOthers = not X.d.expandOthers
+        ExpandOthersButton.Text = X.d.expandOthers and "Expand Others: ON" or "Expand Others: OFF"
+    end)
+    local SpeedButton = makeButton("Speed: OFF", content)
+    SpeedButton.MouseButton1Click:Connect(function()
+        X.d.speedBoost = not X.d.speedBoost
+        SpeedButton.Text = X.d.speedBoost and "Speed: ON" or "Speed: OFF"
+        if not X.d.speedBoost and player.Character then
+            player.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = 16
+        end
+    end)
+    local PoliceHitboxButton = makeButton("Police Hitbox: OFF", content)
+    PoliceHitboxButton.MouseButton1Click:Connect(function()
+        X.d.policeHitboxEnabled = not X.d.policeHitboxEnabled
+        PoliceHitboxButton.Text = X.d.policeHitboxEnabled and "Police Hitbox: ON" or "Police Hitbox: OFF"
+    end)
+    local CivilianHitboxButton = makeButton("Civilian Hitbox: OFF", content)
+    CivilianHitboxButton.MouseButton1Click:Connect(function()
+        X.d.civilianHitboxEnabled = not X.d.civilianHitboxEnabled
+        CivilianHitboxButton.Text = X.d.civilianHitboxEnabled and "Civilian Hitbox: ON" or "Civilian Hitbox: OFF"
+    end)
+    local AimlockOthersButton = makeButton("Aimlock Others: OFF", content)
+    local AimlockPoliceButton = makeButton("Aimlock Police: OFF", content)
+    local AimlockCiviliansButton = makeButton("Aimlock Civilians: OFF", content)
+    AimlockOthersButton.MouseButton1Click:Connect(function()
+        X.d.aimlockOthers = not X.d.aimlockOthers
+        if X.d.aimlockOthers then
+            X.d.aimlockPolice = false
+            X.d.aimlockCivilians = false
+            AimlockPoliceButton.Text = "Aimlock Police: OFF"
+            AimlockCiviliansButton.Text = "Aimlock Civilians: OFF"
+        end
+        AimlockOthersButton.Text = X.d.aimlockOthers and "Aimlock Others: ON" or "Aimlock Others: OFF"
+    end)
+    AimlockPoliceButton.MouseButton1Click:Connect(function()
+        X.d.aimlockPolice = not X.d.aimlockPolice
+        if X.d.aimlockPolice then
+            X.d.aimlockOthers = false
+            X.d.aimlockCivilians = false
+            AimlockOthersButton.Text = "Aimlock Others: OFF"
+            AimlockCiviliansButton.Text = "Aimlock Civilians: OFF"
+        end
+        AimlockPoliceButton.Text = X.d.aimlockPolice and "Aimlock Police: ON" or "Aimlock Police: OFF"
+    end)
+    AimlockCiviliansButton.MouseButton1Click:Connect(function()
+        X.d.aimlockCivilians = not X.d.aimlockCivilians
+        if X.d.aimlockCivilians then
+            X.d.aimlockOthers = false
+            X.d.aimlockPolice = false
+            AimlockOthersButton.Text = "Aimlock Others: OFF"
+            AimlockPoliceButton.Text = "Aimlock Police: OFF"
+        end
+        AimlockCiviliansButton.Text = X.d.aimlockCivilians and "Aimlock Civilians: ON" or "Aimlock Civilians: OFF"
+    end)
+    local FullbrightButton = makeButton("Fullbright: OFF", content)
+    FullbrightButton.MouseButton1Click:Connect(function()
+        X.d.fullbright = not X.d.fullbright
+        FullbrightButton.Text = X.d.fullbright and "Fullbright: ON" or "Fullbright: OFF"
+        X.b:_tf(X.d.fullbright)
+    end)
+    local ESPButton = makeButton("ESP: OFF", content)
+    ESPButton.MouseButton1Click:Connect(function()
+        X.d.espEnabled = not X.d.espEnabled
+        ESPButton.Text = X.d.espEnabled and "ESP: ON" or "ESP: OFF"
+    end)
+    local SilentAimButton = makeButton("Silent Aim: OFF", content)
+    SilentAimButton.MouseButton1Click:Connect(function()
+        X.d.silentAimEnabled = not X.d.silentAimEnabled
+        SilentAimButton.Text = X.d.silentAimEnabled and "Silent Aim: ON" or "Silent Aim: OFF"
+    end)
 end
 function X.c:_ctb()
-local function makeLabelBox(labelText, defaultVal, posX, posY, parent, callback)
-local label = Instance.new("TextLabel")
-label.Size = UDim2.new(0, 140, 0, 20); label.Position = UDim2.new(0, posX, 0, posY)
-label.Text = labelText; label.TextColor3 = Color3.new(1, 1, 1); label.BackgroundTransparency = 1
-label.Parent = parent
-local box = Instance.new("TextBox")
-box.Size = UDim2.new(0, 140, 0, 30); box.Position = UDim2.new(0, posX, 0, posY + 20)
-box.Text = tostring(defaultVal); box.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
-box.TextColor3 = Color3.new(1, 1, 1); box.ClearTextOnFocus = false
-box.Parent = parent
-box.FocusLost:Connect(function()
-local val = tonumber(box.Text)
-if val and val > 0 then
-callback(val)
-else
-box.Text = tostring(defaultVal)
-end
-end)
-end
-makeLabelBox(string.char(77, 121, 32, 83, 112, 101, 101, 100), X.d.customSpeed, 490, 160, self.Elements.MenuFrame, function(val)
-X.d.customSpeed = val
-if X.d.speedBoost and player.Character then
-player.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = val
-end
-end)
+    local function makeLabelBox(labelText, defaultVal, parent, callback)
+        local frame = Instance.new("Frame")
+        frame.Size = UDim2.new(0.9, 0, 0, 60)
+        frame.BackgroundTransparency = 1
+        frame.Parent = parent
+
+        local listLayout = Instance.new("UIListLayout")
+        listLayout.FillDirection = Enum.FillDirection.Vertical
+        listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+        listLayout.Parent = frame
+
+        local label = Instance.new("TextLabel")
+        label.Size = UDim2.new(1, 0, 0, 20)
+        label.Text = labelText
+        label.TextColor3 = Color3.new(1, 1, 1)
+        label.BackgroundTransparency = 1
+        label.Font = Enum.Font.SourceSans
+        label.TextScaled = true
+        label.Parent = frame
+
+        local box = Instance.new("TextBox")
+        box.Size = UDim2.new(1, 0, 0, 30)
+        box.Text = tostring(defaultVal)
+        box.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+        box.TextColor3 = Color3.new(1, 1, 1)
+        box.ClearTextOnFocus = false
+        box.Font = Enum.Font.SourceSans
+        box.Parent = frame
+
+        box.FocusLost:Connect(function()
+            local val = tonumber(box.Text)
+            if val and val > 0 then
+                callback(val)
+            else
+                box.Text = tostring(defaultVal)
+            end
+        end)
+    end
+
+    makeLabelBox(string.char(77, 121, 32, 83, 112, 101, 101, 100), X.d.customSpeed, self.Elements.ContentFrame, function(val)
+        X.d.customSpeed = val
+        if X.d.speedBoost and player.Character then
+            player.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = val
+        end
+    end)
 end
 function X.c:_ctm()
 end
